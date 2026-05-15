@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Growth Analytics – Growth System</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#4edea3",
+          "primary-dim": "#2db87e",
+          secondary: "#adc6ff",
+          tertiary: "#ffb95f",
+          surface: "#131313",
+          "surface-low": "#0e0e0e",
+          "surface-mid": "#1a1a1a",
+          "surface-high": "#222222",
+          "surface-higher": "#2a2a2a",
+          "surface-highest": "#353534",
+          muted: "#8a9490",
+          text: "#e5e2e1",
+        }
+      }
+    }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { background: #131313; color: #e5e2e1; font-family: 'Inter', sans-serif; }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+  .icon-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .icon-sm { font-size: 16px; }
+  .icon-lg { font-size: 24px; }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(26,26,26,0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 10px; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Nav */
+  .nav-active {
+    color: #4edea3;
+    background: rgba(78,222,163,0.08);
+    border-left: 2px solid #4edea3;
+    border-radius: 0 8px 8px 0;
+  }
+  .nav-item {
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+    color: #8a9490;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: #e5e2e1; }
+
+  /* Animations */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fade-up 0.5s cubic-bezier(0.4,0,0.2,1) both; }
+  .d1 { animation-delay: 0.04s; }
+  .d2 { animation-delay: 0.1s; }
+  .d3 { animation-delay: 0.17s; }
+  .d4 { animation-delay: 0.24s; }
+  .d5 { animation-delay: 0.31s; }
+  .d6 { animation-delay: 0.38s; }
+
+  @keyframes ping-custom {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.6); opacity: 0; }
+  }
+  .ping { animation: ping-custom 1.8s ease-in-out infinite; }
+
+  @keyframes pulse-node {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(78,222,163,0.5); }
+    50% { box-shadow: 0 0 0 6px rgba(78,222,163,0); }
+  }
+  .node-pulse { animation: pulse-node 2s ease-in-out infinite; }
+
+  /* Radar chart draw */
+  @keyframes radar-draw {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .radar-draw { animation: radar-draw 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.3s both; transform-origin: center; }
+
+  /* Metric sparkline */
+  @keyframes sparkline-in {
+    from { stroke-dashoffset: 200; }
+    to { stroke-dashoffset: 0; }
+  }
+  .sparkline-path {
+    stroke-dasharray: 200;
+    animation: sparkline-in 1.2s cubic-bezier(0.4,0,0.2,1) 0.4s both;
+  }
+
+  /* Heatmap cells */
+  @keyframes cell-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .heatmap-cell {
+    animation: cell-pop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    border-radius: 5px;
+    aspect-ratio: 1;
+  }
+
+  /* Metric card hover */
+  .metric-card {
+    transition: border-color 0.25s, transform 0.2s;
+    cursor: default;
+  }
+  .metric-card:hover { transform: translateY(-2px); }
+
+  /* Timeline progress */
+  @keyframes progress-line {
+    from { width: 0; }
+    to { width: 62%; }
+  }
+  .progress-line { animation: progress-line 1.2s cubic-bezier(0.4,0,0.2,1) 0.6s both; }
+
+  /* Counter animation */
+  .counter { font-variant-numeric: tabular-nums; }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%238a9490'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 28px !important;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body class="min-h-screen antialiased">
+
+<!-- ═══════════════ MOBILE HEADER -->
+<header class="md:hidden flex items-center justify-between h-14 px-4 fixed top-0 w-full z-40 bg-surface/90 backdrop-blur-xl border-b border-white/[0.06]">
+  <span class="text-primary font-bold text-base tracking-tight">Growth System</span>
+  <div class="flex items-center gap-3 text-muted">
+    <button class="p-1.5 hover:text-text transition-colors"><span class="material-symbols-outlined">notifications</span></button>
+    <div class="w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary text-xs font-bold">G</div>
+  </div>
+</header>
+
+<div class="flex h-screen overflow-hidden pt-14 md:pt-0">
+
+  <!-- ═══════════════ SIDEBAR -->
+  <nav class="hidden md:flex flex-col fixed left-0 top-0 h-full w-[260px] bg-surface-low border-r border-white/[0.05] z-40 py-6">
+    <div class="px-5 mb-8 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">G</div>
+      <div>
+        <h1 class="text-primary font-bold text-[15px] leading-tight tracking-tight">Growth System</h1>
+        <p class="text-muted text-[10px] font-mono uppercase tracking-widest mt-0.5">Technical Sophistication</p>
+      </div>
+    </div>
+
+    <div class="flex-1 px-3 flex flex-col gap-1">
+      <a href="DashBoard.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-sm">
+        <span class="material-symbols-outlined icon-sm">home</span>Home
+      </a>
+      <a href="goalTree.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-sm">
+        <span class="material-symbols-outlined icon-sm">account_tree</span>Goal Tree
+      </a>
+      <a href="habitSystem.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-sm">
+        <span class="material-symbols-outlined icon-sm">settings_accessibility</span>Habit System
+      </a>
+      <a href="focusMode.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-sm">
+        <span class="material-symbols-outlined icon-sm">timer</span>Focus Mode
+      </a>
+      <a href="analytics.html" class="nav-active flex items-center gap-3 px-4 py-2.5 text-sm font-medium">
+        <span class="material-symbols-outlined icon-sm icon-fill">monitoring</span>Analytics
+      </a>
+    </div>
+
+    <div class="px-4 mt-4">
+      <button class="w-full py-2.5 px-4 rounded-lg bg-primary/10 text-primary border border-primary/25 text-xs font-mono font-medium tracking-wider uppercase hover:bg-primary/15 transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined icon-sm">play_arrow</span>Start Focus Session
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ MAIN CONTENT -->
+  <main class="flex-1 md:ml-[260px] overflow-y-auto pb-24 md:pb-10">
+    <div class="max-w-[1200px] mx-auto px-4 md:px-8 py-8 flex flex-col gap-8">
+
+      <!-- Page Header -->
+      <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 fade-up">
+        <div>
+          <h2 class="text-[36px] md:text-[44px] font-black leading-none tracking-tight text-text">Growth Analytics</h2>
+          <p class="text-muted text-base mt-2.5 max-w-xl leading-relaxed">Systematic overview of identity alignment and performance metrics.</p>
+        </div>
+        <!-- Burnout Indicator -->
+        <div class="flex items-center gap-3 bg-surface-mid border border-white/[0.07] rounded-xl px-4 py-3 self-start md:self-auto">
+          <div class="relative flex items-center justify-center w-3 h-3">
+            <span class="ping absolute inline-flex w-full h-full rounded-full bg-primary opacity-40"></span>
+            <span class="relative w-2.5 h-2.5 rounded-full bg-primary"></span>
+          </div>
+          <div>
+            <p class="text-muted text-[10px] font-mono uppercase tracking-widest">Burnout Risk</p>
+            <p class="text-text text-sm font-semibold leading-tight">Minimal • Optimal Pacing</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Metric Cards ── -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up d1">
+
+        <!-- Identity Score -->
+        <div class="metric-card bg-surface-mid rounded-xl border border-white/[0.06] p-6 relative overflow-hidden group hover:border-primary/30">
+          <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary via-primary/40 to-transparent opacity-60"></div>
+          <div class="flex justify-between items-start mb-4">
+            <p class="text-muted text-[11px] font-mono uppercase tracking-widest">Identity Score</p>
+            <span class="material-symbols-outlined text-primary">psychology</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-2">
+            <span class="text-[52px] font-black leading-none text-text counter" id="score-counter">84</span>
+            <span class="text-primary text-sm font-mono font-semibold">+2.4</span>
+          </div>
+          <p class="text-muted text-sm">Alignment with core values.</p>
+          <!-- Sparkline -->
+          <svg class="absolute bottom-0 right-0 w-36 h-16 opacity-25 group-hover:opacity-50 transition-opacity duration-500" viewBox="0 0 120 50" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#4edea3;stop-opacity:0.25"/>
+                <stop offset="100%" style="stop-color:#4edea3;stop-opacity:0"/>
+              </linearGradient>
+            </defs>
+            <path class="sparkline-path" d="M0,48 Q15,42 28,44 T55,30 T78,33 T100,14 L120,8" fill="none" stroke="#4edea3" stroke-width="2" stroke-linecap="round"/>
+            <path d="M0,48 Q15,42 28,44 T55,30 T78,33 T100,14 L120,8 L120,50 L0,50 Z" fill="url(#sg1)"/>
+          </svg>
+        </div>
+
+        <!-- Momentum Multiplier -->
+        <div class="metric-card bg-surface-mid rounded-xl border border-white/[0.06] p-6 relative overflow-hidden group hover:border-tertiary/30">
+          <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-tertiary via-tertiary/40 to-transparent opacity-60"></div>
+          <div class="flex justify-between items-start mb-4">
+            <p class="text-muted text-[11px] font-mono uppercase tracking-widest">Momentum Multiplier</p>
+            <span class="material-symbols-outlined text-tertiary">bolt</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-2">
+            <span class="text-[52px] font-black leading-none text-text">x1.4</span>
+            <span class="text-tertiary text-sm font-mono font-semibold">Peak</span>
+          </div>
+          <p class="text-muted text-sm">Consecutive days of deep work.</p>
+          <!-- Mini bar chart -->
+          <div class="absolute bottom-4 right-4 flex items-end gap-0.5 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
+            <div class="w-2 bg-tertiary rounded-t-sm" style="height:8px"></div>
+            <div class="w-2 bg-tertiary rounded-t-sm" style="height:14px"></div>
+            <div class="w-2 bg-tertiary rounded-t-sm" style="height:10px"></div>
+            <div class="w-2 bg-tertiary rounded-t-sm" style="height:18px"></div>
+            <div class="w-2 bg-tertiary rounded-t-sm" style="height:24px"></div>
+            <div class="w-2 bg-tertiary rounded-t-sm" style="height:28px"></div>
+          </div>
+        </div>
+
+        <!-- Recovery Rate -->
+        <div class="metric-card bg-surface-mid rounded-xl border border-white/[0.06] p-6 relative overflow-hidden group hover:border-secondary/30">
+          <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-secondary via-secondary/40 to-transparent opacity-60"></div>
+          <div class="flex justify-between items-start mb-4">
+            <p class="text-muted text-[11px] font-mono uppercase tracking-widest">Recovery Rate</p>
+            <span class="material-symbols-outlined text-secondary">health_and_safety</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-2">
+            <span class="text-[52px] font-black leading-none text-text">92%</span>
+            <span class="text-secondary text-sm font-mono font-semibold">+5%</span>
+          </div>
+          <p class="text-muted text-sm">Return efficiency post-interruption.</p>
+          <!-- Ring -->
+          <div class="absolute bottom-3 right-3 opacity-20 group-hover:opacity-40 transition-opacity duration-500">
+            <svg width="44" height="44" viewBox="0 0 36 36" class="-rotate-90">
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(173,198,255,0.2)" stroke-width="3"/>
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#adc6ff" stroke-dasharray="92, 100" stroke-linecap="round" stroke-width="3.5"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Charts Row ── -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 fade-up d2">
+
+        <!-- Identity Alignment Radar (5 cols) -->
+        <div class="lg:col-span-5 glass rounded-xl p-6 flex flex-col min-h-[380px]">
+          <h3 class="text-lg font-bold text-text mb-6">Identity Alignment</h3>
+          <div class="flex-1 flex items-center justify-center">
+            <div class="relative w-64 h-64">
+              <!-- Grid rings -->
+              <div class="absolute inset-0 rounded-full border border-white/[0.06]"></div>
+              <div class="absolute inset-[16%] rounded-full border border-white/[0.08]"></div>
+              <div class="absolute inset-[32%] rounded-full border border-white/[0.10]"></div>
+              <div class="absolute inset-[48%] rounded-full border border-white/[0.14]"></div>
+              <!-- Axis lines -->
+              <div class="absolute inset-0 flex items-center justify-center"><div class="w-full h-px bg-white/[0.06]"></div></div>
+              <div class="absolute inset-0 flex items-center justify-center rotate-60"><div class="w-full h-px bg-white/[0.06]"></div></div>
+              <div class="absolute inset-0 flex items-center justify-center rotate-[120deg]"><div class="w-full h-px bg-white/[0.06]"></div></div>
+              <!-- Data polygon SVG -->
+              <svg class="absolute inset-0 w-full h-full radar-draw" viewBox="0 0 100 100">
+                <defs>
+                  <filter id="glow-radar">
+                    <feGaussianBlur stdDeviation="2" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <polygon
+                  points="50,13 82,33 78,72 50,87 18,68 26,24"
+                  fill="rgba(78,222,163,0.15)"
+                  stroke="#4edea3"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                  filter="url(#glow-radar)"
+                />
+                <circle cx="50" cy="13" r="3" fill="#4edea3"/>
+                <circle cx="82" cy="33" r="3" fill="#4edea3"/>
+                <circle cx="78" cy="72" r="3" fill="#4edea3"/>
+                <circle cx="50" cy="87" r="3" fill="#4edea3"/>
+                <circle cx="18" cy="68" r="3" fill="#4edea3"/>
+                <circle cx="26" cy="24" r="3" fill="#4edea3"/>
+              </svg>
+              <!-- Labels -->
+              <span class="absolute top-[-22px] left-1/2 -translate-x-1/2 text-muted text-[10px] font-mono uppercase tracking-wider whitespace-nowrap">Health</span>
+              <span class="absolute bottom-[-22px] left-1/2 -translate-x-1/2 text-muted text-[10px] font-mono uppercase tracking-wider whitespace-nowrap">Craft</span>
+              <span class="absolute left-[-36px] top-1/2 -translate-y-1/2 text-muted text-[10px] font-mono uppercase tracking-wider">Wealth</span>
+              <span class="absolute right-[-34px] top-1/2 -translate-y-1/2 text-muted text-[10px] font-mono uppercase tracking-wider">Mind</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Focus Depth Heatmap (7 cols) -->
+        <div class="lg:col-span-7 glass rounded-xl p-6 flex flex-col min-h-[380px]">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-bold text-text">Focus Depth Heatmap</h3>
+            <select class="bg-surface border border-white/10 text-text text-xs font-mono rounded-lg px-3 py-1.5 outline-none focus:border-primary/40 transition-colors">
+              <option>Last 30 Days</option>
+              <option>Quarterly</option>
+              <option>All Time</option>
+            </select>
+          </div>
+
+          <!-- Day labels -->
+          <div class="grid grid-cols-7 gap-2 mb-2 text-center">
+            <span class="text-muted text-[10px] font-mono uppercase">M</span>
+            <span class="text-muted text-[10px] font-mono uppercase">T</span>
+            <span class="text-muted text-[10px] font-mono uppercase">W</span>
+            <span class="text-muted text-[10px] font-mono uppercase">T</span>
+            <span class="text-muted text-[10px] font-mono uppercase">F</span>
+            <span class="text-muted text-[10px] font-mono uppercase">S</span>
+            <span class="text-muted text-[10px] font-mono uppercase">S</span>
+          </div>
+
+          <!-- Heatmap grid — 4 rows x 7 cols -->
+          <div class="flex-1 flex flex-col justify-center gap-2" id="heatmap">
+            <!-- Row data: 0=empty, 1=low, 2=mid-low, 3=mid, 4=high, 5=peak -->
+            <!-- Rendered by JS below for animation stagger -->
+          </div>
+
+          <!-- Legend -->
+          <div class="flex justify-between items-center mt-5">
+            <span class="text-muted text-[10px] font-mono">Less Focus</span>
+            <div class="flex gap-1 items-center">
+              <div class="w-4 h-4 rounded-[3px] bg-surface-higher border border-white/5"></div>
+              <div class="w-4 h-4 rounded-[3px]" style="background:rgba(78,222,163,0.18)"></div>
+              <div class="w-4 h-4 rounded-[3px]" style="background:rgba(78,222,163,0.38)"></div>
+              <div class="w-4 h-4 rounded-[3px]" style="background:rgba(78,222,163,0.60)"></div>
+              <div class="w-4 h-4 rounded-[3px]" style="background:rgba(78,222,163,0.82)"></div>
+              <div class="w-4 h-4 rounded-[3px] shadow-[0_0_8px_rgba(78,222,163,0.4)]" style="background:#4edea3"></div>
+            </div>
+            <span class="text-muted text-[10px] font-mono">Deep Focus</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Historical Growth Sequence ── -->
+      <div class="glass rounded-xl p-6 fade-up d3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h3 class="text-lg font-bold text-text mb-1">Historical Growth Sequence</h3>
+            <p class="text-muted text-sm">Evolution of completed milestones across systems.</p>
+          </div>
+          <button class="self-start md:self-auto flex items-center gap-2 px-4 py-2 border border-white/10 rounded-lg text-text text-xs font-mono hover:bg-white/[0.04] transition-colors">
+            <span class="material-symbols-outlined icon-sm">open_in_new</span>Expand Tree
+          </button>
+        </div>
+
+        <!-- Timeline -->
+        <div class="relative overflow-x-auto no-scrollbar pb-4">
+          <div class="min-w-[640px] relative" style="padding-top: 28px;">
+            <!-- Base line -->
+            <div class="absolute left-8 right-8 h-[2px] bg-white/[0.06] top-[38px]"></div>
+            <!-- Progress line -->
+            <div class="progress-line absolute left-8 h-[2px] bg-primary top-[38px] shadow-[0_0_8px_rgba(78,222,163,0.5)]"></div>
+
+            <div class="flex justify-between relative z-10 px-8">
+
+              <!-- Node 1: Foundation -->
+              <div class="flex flex-col items-center gap-3 w-28">
+                <div class="w-4 h-4 rounded-full bg-primary border-4 border-[#1a1a1a] shadow-[0_0_10px_rgba(78,222,163,0.6)]"></div>
+                <div class="text-center">
+                  <p class="text-text text-xs font-semibold font-mono">Foundation</p>
+                  <p class="text-muted text-[10px] font-mono mt-0.5">Q1</p>
+                </div>
+              </div>
+
+              <!-- Node 2: System Build -->
+              <div class="flex flex-col items-center gap-3 w-28">
+                <div class="w-4 h-4 rounded-full bg-primary border-4 border-[#1a1a1a] shadow-[0_0_10px_rgba(78,222,163,0.6)]"></div>
+                <div class="text-center">
+                  <p class="text-text text-xs font-semibold font-mono">System Build</p>
+                  <p class="text-muted text-[10px] font-mono mt-0.5">Q2</p>
+                </div>
+              </div>
+
+              <!-- Node 3: Deep Focus (current) -->
+              <div class="flex flex-col items-center gap-3 w-28">
+                <div class="w-5 h-5 rounded-full border-2 border-primary bg-[#1a1a1a] flex items-center justify-center relative node-pulse -mt-0.5">
+                  <div class="w-2 h-2 rounded-full bg-primary"></div>
+                </div>
+                <div class="text-center">
+                  <p class="text-primary text-xs font-bold font-mono">Deep Focus</p>
+                  <p class="text-muted text-[10px] font-mono mt-0.5">In Progress</p>
+                </div>
+              </div>
+
+              <!-- Node 4: Mastery (locked) -->
+              <div class="flex flex-col items-center gap-3 w-28">
+                <div class="w-4 h-4 rounded-full bg-surface-higher border-2 border-tertiary/30"></div>
+                <div class="text-center">
+                  <p class="text-muted text-xs font-semibold font-mono">Mastery</p>
+                  <p class="text-[#555] text-[10px] font-mono mt-0.5">Locked</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Weekly Performance Breakdown ── -->
+      <div class="glass rounded-xl p-6 fade-up d4">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-lg font-bold text-text">Weekly Performance</h3>
+          <div class="flex items-center gap-4 text-[11px] font-mono text-muted">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary inline-block"></span>Deep Work</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>Recovery</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>Momentum</span>
+          </div>
+        </div>
+        <!-- Bar chart -->
+        <div class="flex items-end gap-3 h-36" id="bar-chart">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="flex justify-between mt-3 px-1">
+          <span class="text-muted text-[10px] font-mono">Mon</span>
+          <span class="text-muted text-[10px] font-mono">Tue</span>
+          <span class="text-muted text-[10px] font-mono">Wed</span>
+          <span class="text-muted text-[10px] font-mono">Thu</span>
+          <span class="text-muted text-[10px] font-mono">Fri</span>
+          <span class="text-muted text-[10px] font-mono">Sat</span>
+          <span class="text-muted text-[10px] font-mono">Sun</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════ MOBILE BOTTOM NAV -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-2 py-2 bg-surface-low/95 backdrop-blur-2xl border-t border-white/[0.06] z-50">
+  <a href="DashBoard.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-[10px] font-mono">
+    <span class="material-symbols-outlined icon-sm">home</span>Home
+  </a>
+  <a href="goalTree.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-[10px] font-mono">
+    <span class="material-symbols-outlined icon-sm">account_tree</span>Tree
+  </a>
+  <a href="habitSystem.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-[10px] font-mono">
+    <span class="material-symbols-outlined icon-sm">settings_accessibility</span>Habits
+  </a>
+  <a href="focusMode.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-[10px] font-mono">
+    <span class="material-symbols-outlined icon-sm">timer</span>Focus
+  </a>
+  <a href="analytics.html" class="flex flex-col items-center gap-1 text-primary bg-primary/8 px-3 py-2 rounded-xl text-[10px] font-mono font-bold">
+    <span class="material-symbols-outlined icon-sm icon-fill">monitoring</span>Data
+  </a>
+</nav>
+
+<script>
+  // ── Heatmap rendering ──
+  const heatmapData = [
+    [0, 1, 3, 4, 5, 0, 0],
+    [2, 4, 5, 3, 2, 0, 1],
+    [1, 2, 3, 4, 5, 4, 2],
+    [0, 1, 2, 3, 4, 2, 0],
+  ];
+
+  const intensityMap = {
+    0: { bg: 'background:#222;border:1px solid rgba(255,255,255,0.05)', glow: '' },
+    1: { bg: 'background:rgba(78,222,163,0.14);border:1px solid rgba(78,222,163,0.12)', glow: '' },
+    2: { bg: 'background:rgba(78,222,163,0.32);border:1px solid rgba(78,222,163,0.22)', glow: '' },
+    3: { bg: 'background:rgba(78,222,163,0.52);border:1px solid rgba(78,222,163,0.32)', glow: '' },
+    4: { bg: 'background:rgba(78,222,163,0.74);border:1px solid rgba(78,222,163,0.4);box-shadow:0 0 7px rgba(78,222,163,0.2)', glow: '' },
+    5: { bg: 'background:#4edea3;border:1px solid rgba(78,222,163,0.5);box-shadow:0 0 12px rgba(78,222,163,0.35)', glow: '' },
+  };
+
+  const heatmapEl = document.getElementById('heatmap');
+  let cellDelay = 0;
+  heatmapData.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'grid grid-cols-7 gap-2';
+    row.forEach(val => {
+      const cell = document.createElement('div');
+      cell.className = 'heatmap-cell';
+      const s = intensityMap[val];
+      cell.style.cssText = s.bg + `;animation-delay:${cellDelay * 0.04}s`;
+      rowEl.appendChild(cell);
+      cellDelay++;
+    });
+    heatmapEl.appendChild(rowEl);
+  });
+
+  // ── Bar Chart rendering ──
+  const barData = [
+    { deep: 72, recovery: 60, momentum: 55 },
+    { deep: 85, recovery: 70, momentum: 80 },
+    { deep: 60, recovery: 80, momentum: 65 },
+    { deep: 90, recovery: 75, momentum: 95 },
+    { deep: 78, recovery: 65, momentum: 70 },
+    { deep: 40, recovery: 90, momentum: 50 },
+    { deep: 30, recovery: 95, momentum: 40 },
+  ];
+
+  const barChart = document.getElementById('bar-chart');
+  barData.forEach((d, i) => {
+    const group = document.createElement('div');
+    group.className = 'flex-1 flex items-end gap-0.5';
+    group.style.cssText = 'height:100%';
+
+    const mkBar = (h, color, delay) => {
+      const bar = document.createElement('div');
+      bar.className = 'flex-1 rounded-t-sm';
+      bar.style.cssText = `height:0%;background:${color};transition:height 0.7s cubic-bezier(0.4,0,0.2,1);transition-delay:${delay}s;border-radius:3px 3px 0 0`;
+      setTimeout(() => { bar.style.height = h + '%'; }, 100);
+      return bar;
+    };
+
+    group.appendChild(mkBar(d.deep, '#4edea3', 0.1 + i * 0.06));
+    group.appendChild(mkBar(d.recovery, '#adc6ff', 0.16 + i * 0.06));
+    group.appendChild(mkBar(d.momentum, '#ffb95f', 0.22 + i * 0.06));
+    barChart.appendChild(group);
+  });
+</script>
+</body>
+</html>

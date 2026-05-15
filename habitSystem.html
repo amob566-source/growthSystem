@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Growth System – Habit System</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#4edea3",
+          "primary-dim": "#2db87e",
+          "primary-faint": "rgba(78,222,163,0.08)",
+          secondary: "#adc6ff",
+          tertiary: "#ffb95f",
+          surface: "#131313",
+          "surface-low": "#0e0e0e",
+          "surface-mid": "#1a1a1a",
+          "surface-high": "#222222",
+          "surface-higher": "#2a2a2a",
+          "surface-highest": "#353534",
+          border: "rgba(255,255,255,0.07)",
+          "border-strong": "rgba(255,255,255,0.12)",
+          muted: "#8a9490",
+          text: "#e5e2e1",
+        },
+        fontFamily: {
+          sans: ["Inter", "sans-serif"],
+          mono: ["JetBrains Mono", "monospace"],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { background: #131313; color: #e5e2e1; font-family: 'Inter', sans-serif; }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+  .material-symbols-outlined.fill {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .material-symbols-outlined.sm { font-size: 16px; }
+  .material-symbols-outlined.lg { font-size: 24px; }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(26,26,26,0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+
+  /* Glow */
+  .glow-green { box-shadow: 0 0 12px rgba(78,222,163,0.3); }
+  .glow-green-text { text-shadow: 0 0 12px rgba(78,222,163,0.5); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+  /* Sidebar nav active */
+  .nav-active {
+    color: #4edea3;
+    background: rgba(78,222,163,0.08);
+    border-left: 2px solid #4edea3;
+    border-radius: 0 8px 8px 0;
+  }
+  .nav-item {
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: #e5e2e1; }
+
+  /* Card hover */
+  .card-hover {
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card-hover:hover {
+    border-color: rgba(78,222,163,0.25) !important;
+  }
+
+  /* Sequence node */
+  .sequence-line::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: -32px;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(78,222,163,0.3), rgba(255,255,255,0.05));
+  }
+
+  /* Animated ring for weekly consistency */
+  @keyframes ring-draw {
+    from { stroke-dasharray: 0, 100; }
+    to { stroke-dasharray: 82, 100; }
+  }
+  .ring-animate { animation: ring-draw 1.2s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+  /* Sparkline bars animate */
+  @keyframes bar-grow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  .bar-animate {
+    transform-origin: bottom;
+    animation: bar-grow 0.6s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .bar-animate:nth-child(1) { animation-delay: 0.0s; }
+  .bar-animate:nth-child(2) { animation-delay: 0.1s; }
+  .bar-animate:nth-child(3) { animation-delay: 0.15s; }
+  .bar-animate:nth-child(4) { animation-delay: 0.2s; }
+  .bar-animate:nth-child(5) { animation-delay: 0.25s; }
+  .bar-animate:nth-child(6) { animation-delay: 0.3s; }
+
+  /* Habit completion check */
+  .check-btn {
+    width: 32px; height: 32px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .check-btn:hover { border-color: #4edea3; background: rgba(78,222,163,0.1); color: #4edea3; }
+  .check-btn.done { border-color: #4edea3; background: rgba(78,222,163,0.15); color: #4edea3; }
+
+  /* Tooltip */
+  .tag-trigger {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(78,222,163,0.1);
+    color: #4edea3;
+    border: 1px solid rgba(78,222,163,0.2);
+  }
+
+  /* Add habit modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 32px;
+    width: 480px;
+    max-width: calc(100vw - 32px);
+  }
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #e5e2e1;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: rgba(78,222,163,0.4); }
+  .form-input::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* Intention card accent */
+  .intent-deep { border-left: 2px solid #ffb95f; }
+  .intent-physical { border-left: 2px solid #adc6ff; }
+
+  /* Page fade-in */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fade-up 0.5s cubic-bezier(0.4,0,0.2,1) both; }
+  .fade-up-d1 { animation-delay: 0.05s; }
+  .fade-up-d2 { animation-delay: 0.12s; }
+  .fade-up-d3 { animation-delay: 0.2s; }
+  .fade-up-d4 { animation-delay: 0.28s; }
+  .fade-up-d5 { animation-delay: 0.36s; }
+</style>
+</head>
+<body class="min-h-screen antialiased">
+
+<!-- ═══════════════════════════════════════════════ MOBILE HEADER -->
+<header class="md:hidden flex items-center justify-between h-14 px-4 fixed top-0 w-full z-40 bg-surface/90 backdrop-blur-xl border-b border-white/[0.06]">
+  <span class="text-primary font-bold text-base tracking-tight">Growth System</span>
+  <div class="flex items-center gap-3 text-primary">
+    <button class="p-1.5 rounded-full hover:bg-white/5 transition-colors"><span class="material-symbols-outlined">notifications</span></button>
+    <div class="w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary text-xs font-bold">G</div>
+  </div>
+</header>
+
+<div class="flex h-screen overflow-hidden pt-14 md:pt-0">
+
+  <!-- ═══════════════════════════════════════════════ SIDEBAR -->
+  <nav class="hidden md:flex flex-col fixed left-0 top-0 h-full w-[260px] bg-surface-low border-r border-white/[0.05] z-40 py-6">
+    <!-- Brand -->
+    <div class="px-5 mb-8 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">G</div>
+      <div>
+        <h1 class="text-primary font-bold text-[15px] leading-tight tracking-tight">Growth System</h1>
+        <p class="text-muted text-[10px] font-mono uppercase tracking-widest mt-0.5">Technical Sophistication</p>
+      </div>
+    </div>
+
+    <!-- Nav items -->
+    <div class="flex-1 px-3 flex flex-col gap-1 overflow-y-auto">
+      <a href="DashBoard.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-muted text-sm">
+        <span class="material-symbols-outlined sm">home</span>Home
+      </a>
+      <a href="goalTree.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-muted text-sm">
+        <span class="material-symbols-outlined sm">account_tree</span>Goal Tree
+      </a>
+      <a href="habitSystem.html" class="nav-active flex items-center gap-3 px-4 py-2.5 text-sm font-medium">
+        <span class="material-symbols-outlined sm fill">settings_accessibility</span>Habit System
+      </a>
+      <a href="focusMode.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-muted text-sm">
+        <span class="material-symbols-outlined sm">timer</span>Focus Mode
+      </a>
+      <a href="analytics.html" class="nav-item flex items-center gap-3 px-4 py-2.5 text-muted text-sm">
+        <span class="material-symbols-outlined sm">monitoring</span>Analytics
+      </a>
+    </div>
+
+    <!-- Focus Session CTA -->
+    <div class="px-4 mt-4">
+      <button onclick="alert('Focus session started! 🎯')" class="w-full py-2.5 px-4 rounded-lg bg-primary/10 text-primary border border-primary/25 text-xs font-mono font-medium tracking-wider uppercase hover:bg-primary/15 transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined sm">play_arrow</span>Start Focus Session
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════ MAIN -->
+  <main class="flex-1 md:ml-[260px] overflow-y-auto pb-24 md:pb-10">
+    <div class="max-w-[1200px] mx-auto px-4 md:px-8 py-8 flex flex-col gap-8">
+
+      <!-- Page Header -->
+      <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 fade-up">
+        <div>
+          <h2 class="text-[40px] md:text-[48px] font-black leading-none tracking-tight text-text">Habit System</h2>
+          <p class="text-muted text-base mt-2.5 max-w-xl leading-relaxed">Architect your daily routines. Stack triggers, build momentum, and monitor consistency without pressure.</p>
+        </div>
+        <button onclick="openModal()" class="self-start md:self-auto flex items-center gap-2 px-4 py-2 bg-surface-high border border-white/10 rounded-lg text-text text-xs font-mono tracking-wider uppercase hover:bg-surface-higher transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined sm">add</span>New Habit
+        </button>
+      </header>
+
+      <!-- Metrics Row -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 fade-up fade-up-d1">
+
+        <!-- Active Chains -->
+        <div class="glass rounded-xl p-5 relative overflow-hidden group card-hover">
+          <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <p class="text-muted text-[10px] font-mono uppercase tracking-widest mb-1">Active Chains</p>
+              <h3 class="text-[32px] font-black leading-none text-text">4 <span class="text-muted text-sm font-normal">habits</span></h3>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+              <span class="material-symbols-outlined">link</span>
+            </div>
+          </div>
+          <!-- Sparkline -->
+          <div class="flex items-end gap-1 h-8 mt-2">
+            <div class="bar-animate flex-1 h-[35%] bg-surface-higher rounded-t-sm"></div>
+            <div class="bar-animate flex-1 h-[55%] bg-surface-higher rounded-t-sm"></div>
+            <div class="bar-animate flex-1 h-[45%] bg-surface-higher rounded-t-sm"></div>
+            <div class="bar-animate flex-1 h-[70%] bg-primary/25 rounded-t-sm"></div>
+            <div class="bar-animate flex-1 h-[85%] bg-primary/50 rounded-t-sm"></div>
+            <div class="bar-animate flex-1 h-full bg-primary rounded-t-sm glow-green"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Consistency -->
+        <div class="glass rounded-xl p-5 relative overflow-hidden group card-hover">
+          <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-tertiary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <p class="text-muted text-[10px] font-mono uppercase tracking-widest mb-1">Weekly Consistency</p>
+              <h3 class="text-[32px] font-black leading-none text-text">82%</h3>
+            </div>
+            <div class="relative w-11 h-11 flex-shrink-0">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>
+                <path class="ring-animate" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#ffb95f" stroke-dasharray="0, 100" stroke-linecap="round" stroke-width="3.5"/>
+              </svg>
+            </div>
+          </div>
+          <p class="text-muted text-sm leading-relaxed">Consistent. 3 days straight across all core systems.</p>
+        </div>
+
+        <!-- Recovery Path -->
+        <div class="glass rounded-xl p-5 relative overflow-hidden group card-hover border-white/[0.07]">
+          <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <p class="text-muted text-[10px] font-mono uppercase tracking-widest mb-1">Recovery Path</p>
+              <h3 class="text-base font-semibold text-text">Meditation missed</h3>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-surface-higher flex items-center justify-center text-muted flex-shrink-0">
+              <span class="material-symbols-outlined">psychology</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-2 mt-1">
+            <div class="w-1.5 h-1.5 rounded-full bg-muted mt-1.5 flex-shrink-0"></div>
+            <p class="text-muted text-sm leading-relaxed">Suggested: 5 min reset before bed tonight to maintain intent.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Habit Flow + Intentions -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 fade-up fade-up-d2">
+
+        <!-- Morning Sequence (2 cols) -->
+        <div class="lg:col-span-2 flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold text-text">Morning Sequence</h3>
+            <button class="text-muted hover:text-text transition-colors p-1">
+              <span class="material-symbols-outlined">more_horiz</span>
+            </button>
+          </div>
+
+          <!-- Sequence nodes -->
+          <div class="flex flex-col gap-4" id="sequence-list">
+
+            <!-- Node 1: Hydrate (completed) -->
+            <div class="relative flex gap-4 sequence-item fade-up fade-up-d3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full bg-surface flex items-center justify-center border-2 border-primary z-10 flex-shrink-0 glow-green">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                </div>
+                <div class="flex-1 w-[2px] bg-gradient-to-b from-primary/30 to-white/5 mt-1 min-h-[32px]"></div>
+              </div>
+              <div class="flex-1 pb-4">
+                <div class="glass rounded-xl p-4 card-hover border-white/[0.07]">
+                  <div class="flex items-start justify-between mb-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-primary">water_drop</span>
+                      <span class="font-semibold text-text text-base">Hydrate</span>
+                    </div>
+                    <span class="tag-trigger">Trigger</span>
+                  </div>
+                  <p class="text-muted text-sm">Drink 500ml of water immediately after waking up.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Node 2: Sunlight Exposure (in progress) -->
+            <div class="relative flex gap-4 sequence-item fade-up fade-up-d4">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full bg-surface flex items-center justify-center border-2 border-primary z-10 flex-shrink-0 glow-green">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                </div>
+                <div class="flex-1 w-[2px] bg-gradient-to-b from-white/10 to-white/5 mt-1 min-h-[32px]"></div>
+              </div>
+              <div class="flex-1 pb-4">
+                <div class="glass rounded-xl p-4 card-hover border-white/[0.07]">
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-primary">sunny</span>
+                      <span class="font-semibold text-text text-base">Sunlight Exposure</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 bg-surface-mid rounded-lg px-3 py-2 border border-white/[0.05]">
+                    <span class="text-muted text-[11px] font-mono uppercase">After</span>
+                    <span class="text-text text-xs bg-surface-higher px-2 py-0.5 rounded">Hydrate</span>
+                    <span class="material-symbols-outlined sm text-muted">arrow_forward</span>
+                    <span class="text-primary text-sm">10 mins outside</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Node 3: Journaling (pending) -->
+            <div class="relative flex gap-4 sequence-item fade-up fade-up-d5">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full bg-surface flex items-center justify-center border-2 border-white/20 z-10 flex-shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-transparent"></span>
+                </div>
+              </div>
+              <div class="flex-1">
+                <div class="glass rounded-xl p-4 card-hover border-white/[0.07]">
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-muted">edit_note</span>
+                      <span class="font-semibold text-text text-base">Journaling</span>
+                    </div>
+                    <button class="check-btn" onclick="toggleCheck(this)">
+                      <span class="material-symbols-outlined sm">check</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2 bg-surface-mid rounded-lg px-3 py-2 border border-white/[0.05]">
+                    <span class="text-muted text-[11px] font-mono uppercase">After</span>
+                    <span class="text-text text-xs bg-surface-higher px-2 py-0.5 rounded">Sunlight Exposure</span>
+                    <span class="material-symbols-outlined sm text-muted">arrow_forward</span>
+                    <span class="text-muted text-sm">Write 3 intentions</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Add to sequence -->
+          <button onclick="addHabitToSequence()" class="flex items-center gap-2 text-muted text-sm hover:text-text transition-colors mt-1 px-1 py-1">
+            <span class="material-symbols-outlined sm">add_circle</span>Add to sequence
+          </button>
+        </div>
+
+        <!-- Intentions (1 col) -->
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold text-text">Intentions</h3>
+            <button class="text-muted hover:text-primary transition-colors">
+              <span class="material-symbols-outlined sm">add</span>
+            </button>
+          </div>
+
+          <!-- Intention 1: Deep Work -->
+          <div class="glass rounded-xl p-5 flex flex-col gap-3 card-hover intent-deep fade-up fade-up-d3">
+            <div class="flex items-center gap-2 text-tertiary">
+              <span class="material-symbols-outlined sm">bolt</span>
+              <span class="text-[10px] font-mono uppercase tracking-widest">Deep Work</span>
+            </div>
+            <p class="text-text text-sm italic leading-relaxed">
+              "When I sit at my desk at 9 AM, I will immediately close all communication apps and open the core project file."
+            </p>
+            <div class="flex justify-between items-center pt-3 border-t border-white/[0.06]">
+              <span class="text-muted text-[11px] font-mono">Environment designed</span>
+              <span class="material-symbols-outlined sm fill text-primary">check_circle</span>
+            </div>
+          </div>
+
+          <!-- Intention 2: Physical -->
+          <div class="glass rounded-xl p-5 flex flex-col gap-3 card-hover intent-physical fade-up fade-up-d4">
+            <div class="flex items-center gap-2 text-secondary">
+              <span class="material-symbols-outlined sm">fitness_center</span>
+              <span class="text-[10px] font-mono uppercase tracking-widest">Physical</span>
+            </div>
+            <p class="text-text text-sm italic leading-relaxed">
+              "If I feel too tired to go to the gym after work, I will commit to just putting on my workout clothes and doing 10 pushups."
+            </p>
+            <div class="flex justify-between items-center pt-3 border-t border-white/[0.06]">
+              <span class="text-muted text-[11px] font-mono">Friction reduced</span>
+              <span class="material-symbols-outlined sm fill text-primary">check_circle</span>
+            </div>
+          </div>
+
+          <!-- Add intention -->
+          <button class="w-full py-4 border border-dashed border-white/10 rounded-xl text-muted hover:text-text hover:border-white/20 hover:bg-white/[0.02] transition-all flex flex-col items-center gap-1.5 fade-up fade-up-d5">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span class="text-xs font-mono tracking-wider">Draft New Intention</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════ MOBILE BOTTOM NAV -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-2 py-2 bg-surface-low/95 backdrop-blur-2xl border-t border-white/[0.06] z-50">
+  <a href="DashBoard.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-xs">
+    <span class="material-symbols-outlined sm">home</span>Home
+  </a>
+  <a href="goalTree.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-xs">
+    <span class="material-symbols-outlined sm">account_tree</span>Tree
+  </a>
+  <a href="habitSystem.html" class="flex flex-col items-center gap-1 text-primary bg-primary/8 px-3 py-2 rounded-xl text-xs">
+    <span class="material-symbols-outlined sm fill">settings_accessibility</span>Habits
+  </a>
+  <a href="focusMode.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-xs">
+    <span class="material-symbols-outlined sm">timer</span>Focus
+  </a>
+  <a href="analytics.html" class="flex flex-col items-center gap-1 text-muted px-3 py-2 rounded-xl text-xs">
+    <span class="material-symbols-outlined sm">monitoring</span>Data
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ ADD HABIT MODAL -->
+<div class="modal-overlay" id="addModal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-lg font-bold text-text">New Habit</h3>
+      <button onclick="closeModal()" class="text-muted hover:text-text transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div>
+        <label class="text-muted text-xs font-mono uppercase tracking-widest block mb-2">Habit Name</label>
+        <input type="text" placeholder="e.g. Cold shower" class="form-input" id="habitName"/>
+      </div>
+      <div>
+        <label class="text-muted text-xs font-mono uppercase tracking-widest block mb-2">Description</label>
+        <input type="text" placeholder="e.g. 30 seconds cold at end of shower" class="form-input" id="habitDesc"/>
+      </div>
+      <div>
+        <label class="text-muted text-xs font-mono uppercase tracking-widest block mb-2">Trigger / After</label>
+        <select class="form-input" id="habitTrigger" style="cursor:pointer">
+          <option value="">— Select trigger —</option>
+          <option>Hydrate</option>
+          <option>Sunlight Exposure</option>
+          <option>Journaling</option>
+        </select>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-lg border border-white/10 text-muted text-sm hover:bg-white/5 transition-colors">Cancel</button>
+        <button onclick="saveHabit()" class="flex-1 py-2.5 rounded-lg bg-primary text-surface font-semibold text-sm hover:bg-primary-dim transition-colors">Add Habit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Modal
+  function openModal() {
+    document.getElementById('addModal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('addModal').classList.remove('open');
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('addModal')) closeModal();
+  }
+
+  // Save habit → add to sequence
+  function saveHabit() {
+    const name = document.getElementById('habitName').value.trim();
+    const desc = document.getElementById('habitDesc').value.trim();
+    const trigger = document.getElementById('habitTrigger').value;
+    if (!name) { document.getElementById('habitName').focus(); return; }
+
+    addNodeToSequence(name, desc, trigger);
+    document.getElementById('habitName').value = '';
+    document.getElementById('habitDesc').value = '';
+    document.getElementById('habitTrigger').value = '';
+    closeModal();
+  }
+
+  function addHabitToSequence() { openModal(); }
+
+  function addNodeToSequence(name, desc, trigger) {
+    const list = document.getElementById('sequence-list');
+    const node = document.createElement('div');
+    node.className = 'relative flex gap-4 sequence-item';
+    node.style.animation = 'fade-up 0.4s ease both';
+    node.innerHTML = `
+      <div class="flex flex-col items-center">
+        <div class="w-6 h-6 rounded-full bg-surface flex items-center justify-center border-2 border-white/20 z-10 flex-shrink-0"></div>
+      </div>
+      <div class="flex-1">
+        <div class="glass rounded-xl p-4 card-hover border-white/[0.07]">
+          <div class="flex items-start justify-between mb-1.5">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-muted">add_task</span>
+              <span class="font-semibold text-text text-base">${name}</span>
+            </div>
+            <button class="check-btn" onclick="toggleCheck(this)">
+              <span class="material-symbols-outlined sm">check</span>
+            </button>
+          </div>
+          ${desc ? `<p class="text-muted text-sm mb-2">${desc}</p>` : ''}
+          ${trigger ? `<div class="flex items-center gap-2 bg-surface-mid rounded-lg px-3 py-2 border border-white/[0.05]">
+            <span class="text-muted text-[11px] font-mono uppercase">After</span>
+            <span class="text-text text-xs bg-surface-higher px-2 py-0.5 rounded">${trigger}</span>
+          </div>` : ''}
+        </div>
+      </div>`;
+    list.appendChild(node);
+  }
+
+  // Toggle check
+  function toggleCheck(btn) {
+    btn.classList.toggle('done');
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (btn.classList.contains('done')) {
+      icon.classList.add('fill');
+      btn.style.background = 'rgba(78,222,163,0.15)';
+      btn.style.borderColor = '#4edea3';
+      btn.style.color = '#4edea3';
+    } else {
+      icon.classList.remove('fill');
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }
+  }
+</script>
+</body>
+</html>

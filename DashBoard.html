@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Growth System - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#86948a",
+                        "on-tertiary-container": "#523200",
+                        "surface-container": "#201f1f",
+                        "surface-container-low": "#1c1b1b",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#005236",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-container-lowest": "#0e0e0e",
+                        "primary": "#4edea3",
+                        "on-surface": "#e5e2e1",
+                        "inverse-primary": "#006c49",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "on-secondary-fixed-variant": "#004395",
+                        "outline-variant": "#3c4a42",
+                        "primary-fixed-dim": "#4edea3",
+                        "on-tertiary-fixed": "#2a1700",
+                        "on-primary-fixed": "#002113",
+                        "error-container": "#93000a",
+                        "on-error": "#690005",
+                        "secondary": "#adc6ff",
+                        "on-tertiary": "#472a00",
+                        "surface": "#131313",
+                        "surface-container-highest": "#353534",
+                        "on-primary": "#003824",
+                        "secondary-container": "#0566d9",
+                        "on-surface-variant": "#bbcabf",
+                        "on-secondary-container": "#e6ecff",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "on-primary-container": "#00422b",
+                        "primary-fixed": "#6ffbbe",
+                        "on-background": "#e5e2e1",
+                        "inverse-surface": "#e5e2e1",
+                        "on-secondary": "#002e6a",
+                        "surface-bright": "#393939",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "on-secondary-fixed": "#001a42",
+                        "background": "#131313",
+                        "inverse-on-surface": "#313030",
+                        "tertiary": "#ffb95f",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed": "#ffddb8",
+                        "primary-container": "#10b981",
+                        "tertiary-container": "#e29100",
+                        "secondary-fixed": "#d8e2ff",
+                        "surface-dim": "#131313",
+                        "surface-tint": "#4edea3",
+                        "surface-variant": "#353534"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "max-width": "1440px",
+                        "unit": "4px",
+                        "margin-desktop": "40px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["13px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(30, 34, 41, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .surface-panel {
+            background-color: #121212;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glow-active {
+            box-shadow: 0 0 20px rgba(78, 222, 163, 0.15);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex selection:bg-primary/30 selection:text-primary-fixed">
+<!-- TopAppBar (Mobile Only) -->
+<header class="md:hidden flex justify-between items-center h-16 px-margin-mobile w-full fixed top-0 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 z-40">
+<div class="font-headline-md text-headline-md-mobile font-bold tracking-tight text-on-surface">Growth System</div>
+<div class="flex items-center gap-4 text-primary">
+<span class="material-symbols-outlined hover:bg-surface-container-high/50 transition-colors duration-200 rounded-full p-2 active:scale-95 duration-100">auto_awesome</span>
+<span class="material-symbols-outlined hover:bg-surface-container-high/50 transition-colors duration-200 rounded-full p-2 active:scale-95 duration-100">notifications</span>
+<img alt="User avatar" class="w-8 h-8 rounded-full border border-outline-variant/30" data-alt="A close-up, high-quality portrait photograph of a young professional in a futuristic yet minimal setting. The lighting is soft and cinematic, emphasizing a calm and focused demeanor. The background is a blurred dark graphite tone, aligning with a premium dark mode aesthetic. The overall mood conveys technical sophistication and quiet confidence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9LF_G3k1BVuvTaDrdYkClo6DXkj196K9kukVzceGwy1GxwwrE_KAlkgE_wNYuNelVJEipVrmlPJwXb1WYcZSD1gaBCfYrXIGoMgAMaZnfU_SlNj4MevkdkR9dvy4AXl23glqt1cOZOIi-LdOgY2EhVZRpPrV3jRnTUvGdHrlB0Eia0JTbgX237jPiwy38JCNpVNQxBwub6TaCNfe27omvHtMFccAERF2YI962js5oRd00cyDzVW1crIUJdFysKtlBgGo67zArTNk"/>
+</div>
+</header>
+<!-- SideNavBar (Desktop) -->
+<nav class="hidden md:flex flex-col py-8 gap-2 bg-surface-container-lowest dark:bg-surface-container-lowest fixed left-0 top-0 h-full w-[280px] border-r border-outline-variant/20 z-30">
+<div class="px-8 mb-8">
+<div class="font-headline-md text-headline-md text-primary font-black mb-1">Growth System</div>
+<div class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">Technical Sophistication</div>
+</div>
+<div class="flex flex-col gap-1 px-4 flex-grow">
+<!-- Active Tab -->
+<a class="flex items-center gap-3 px-4 py-3 text-primary bg-primary/10 border-l-2 border-primary hover:bg-surface-container-high transition-all duration-300 rounded-r-lg group" href="DashBoard.html">
+<span class="material-symbols-outlined group-active:scale-95 duration-100" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-body-md text-body-md font-medium">Home</span>
+</a>
+<!-- Inactive Tabs -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-300 rounded-lg group border-l-2 border-transparent" href="goalTree.html">
+<span class="material-symbols-outlined group-active:scale-95 duration-100">account_tree</span>
+<span class="font-body-md text-body-md">Goal Tree</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-300 rounded-lg group border-l-2 border-transparent" href="habitSystem.html">
+<span class="material-symbols-outlined group-active:scale-95 duration-100">settings_accessibility</span>
+<span class="font-body-md text-body-md">Habit System</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-300 rounded-lg group border-l-2 border-transparent" href="focusMode.html">
+<span class="material-symbols-outlined group-active:scale-95 duration-100">timer</span>
+<span class="font-body-md text-body-md">Focus Mode</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all duration-300 rounded-lg group border-l-2 border-transparent" href="analytics.html">
+<span class="material-symbols-outlined group-active:scale-95 duration-100">monitoring</span>
+<span class="font-body-md text-body-md">Analytics</span>
+</a>
+</div>
+<div class="px-8 mt-auto flex flex-col gap-6">
+<!-- CTA -->
+<button class="w-full bg-primary text-on-primary py-3 px-4 rounded-lg font-label-md text-label-md hover:bg-primary-fixed transition-colors flex items-center justify-center gap-2 active:scale-95 duration-100 glow-active">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+                Start Focus Session
+            </button>
+<!-- User Profile -->
+<div class="flex items-center gap-3 pt-4 border-t border-outline-variant/20">
+<img alt="User profile" class="w-10 h-10 rounded-full border border-outline-variant/30" data-alt="A close-up, high-quality portrait photograph of a young professional in a futuristic yet minimal setting. The lighting is soft and cinematic, emphasizing a calm and focused demeanor. The background is a blurred dark graphite tone, aligning with a premium dark mode aesthetic. The overall mood conveys technical sophistication and quiet confidence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_drKq3Je4t2CzyHCFDXaMG5Qg0eJgKxURKc2XkvsmTadTmMuDqKOGE8d6PnDhk7bJ3GWoUx8RehM2GPCQ4d6Gkpki492_LQ9t1cvCF5M5NOps7PbbxWZ2vsJppHjtypL-zUV29UtxzI5HZgMygZsSSEeSNd3ZeO2fgVbp76xwH8NVavIsJCY810a8dGS24OzwXc43IOnwDCNTtNx_o_4ZG9Wv1Esx3OMWdcvhhH7uH-WjikpaHAoK7xIVUOT4Bf5VL4P2ZCF9s6s"/>
+<div>
+<div class="font-body-sm text-body-sm text-on-surface font-medium">Alex Chen</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Level 42 Architect</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant ml-auto hover:text-on-surface cursor-pointer">settings</span>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-[280px] pt-20 md:pt-8 pb-24 md:pb-8 px-margin-mobile md:px-margin-desktop min-h-screen overflow-y-auto">
+<div class="max-w-[max-width] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left/Center Workspace (col span 8) -->
+<div class="lg:col-span-8 flex flex-col gap-gutter">
+<!-- Header / Progress Nodes -->
+<section class="flex flex-col gap-4">
+<div class="flex justify-between items-end">
+<div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">Today's Growth Path</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Systematic progress in motion. 3 nodes completed.</p>
+</div>
+<div class="hidden sm:flex text-on-surface-variant gap-2 items-center">
+<span class="material-symbols-outlined text-primary">calendar_today</span>
+<span class="font-label-md text-label-md tracking-wider">OCT 24</span>
+</div>
+</div>
+<!-- Connected Node Visualization -->
+<div class="surface-panel rounded-xl p-6 flex items-center justify-between relative mt-4">
+<div class="absolute top-1/2 left-8 right-8 h-[1px] bg-outline-variant/30 -z-10 transform -translate-y-1/2"></div>
+<div class="absolute top-1/2 left-8 w-[40%] h-[1px] bg-primary -z-10 transform -translate-y-1/2 glow-active"></div>
+<!-- Node 1 (Completed) -->
+<div class="flex flex-col items-center gap-2 group relative">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border-2 border-primary text-primary relative z-10 shadow-[0_0_15px_rgba(78,222,163,0.2)]">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant absolute -bottom-6 whitespace-nowrap">Morning Routine</span>
+</div>
+<!-- Node 2 (Completed) -->
+<div class="flex flex-col items-center gap-2 relative">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border-2 border-primary text-primary relative z-10 shadow-[0_0_15px_rgba(78,222,163,0.2)]">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant absolute -bottom-6 whitespace-nowrap">Deep Work Block</span>
+</div>
+<!-- Node 3 (Active) -->
+<div class="flex flex-col items-center gap-2 relative">
+<div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary text-primary relative z-10 glow-active animate-pulse">
+<span class="material-symbols-outlined text-[20px]">fitness_center</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold absolute -bottom-6 whitespace-nowrap">Physical Training</span>
+</div>
+<!-- Node 4 (Pending) -->
+<div class="flex flex-col items-center gap-2 relative">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border-2 border-outline-variant/50 text-outline-variant/50 relative z-10">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline-variant absolute -bottom-6 whitespace-nowrap">Evening Reading</span>
+</div>
+</div>
+</section>
+<!-- Metric Cards Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-gutter mt-8">
+<!-- Momentum Card -->
+<div class="surface-panel rounded-xl p-6 relative overflow-hidden group hover:border-primary/30 transition-colors">
+<div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-1">Momentum Score</h3>
+<div class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-baseline gap-2">
+                                    84<span class="font-body-sm text-body-sm text-primary">+3</span>
+</div>
+</div>
+<div class="w-12 h-12 relative">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-outline-variant/20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path class="text-primary progress-ring-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-dashoffset="16" stroke-linecap="round" stroke-width="4"></path>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-label-sm text-label-sm text-on-surface">84%</span>
+</div>
+</div>
+<!-- Sparkline placeholder -->
+<div class="h-8 w-full flex items-end gap-1 opacity-70">
+<div class="w-1/6 bg-primary/20 h-[30%] rounded-t-sm"></div>
+<div class="w-1/6 bg-primary/40 h-[45%] rounded-t-sm"></div>
+<div class="w-1/6 bg-primary/60 h-[60%] rounded-t-sm"></div>
+<div class="w-1/6 bg-primary/80 h-[50%] rounded-t-sm"></div>
+<div class="w-1/6 bg-primary h-[85%] rounded-t-sm glow-active"></div>
+<div class="w-1/6 bg-primary h-[100%] rounded-t-sm glow-active"></div>
+</div>
+</div>
+<!-- Consistency Card -->
+<div class="surface-panel rounded-xl p-6 relative overflow-hidden group hover:border-tertiary/30 transition-colors">
+<div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-tertiary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-1">Consistency Streak</h3>
+<div class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-baseline gap-2">
+                                    12<span class="font-body-sm text-body-sm text-on-surface-variant">days</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-tertiary text-[32px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<div class="flex gap-2 h-8 items-center mt-auto">
+<!-- Heatmap style boxes -->
+<div class="w-6 h-6 rounded bg-outline-variant/30"></div>
+<div class="w-6 h-6 rounded bg-tertiary/40"></div>
+<div class="w-6 h-6 rounded bg-tertiary/60"></div>
+<div class="w-6 h-6 rounded bg-tertiary/80"></div>
+<div class="w-6 h-6 rounded bg-tertiary shadow-[0_0_10px_rgba(255,185,95,0.3)]"></div>
+<div class="w-6 h-6 rounded border border-tertiary/50 flex items-center justify-center"><span class="material-symbols-outlined text-[12px] text-tertiary">add</span></div>
+</div>
+</div>
+</section>
+<!-- Active Habits List -->
+<section class="mt-4">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">view_list</span> Active System Protocols
+                    </h2>
+<div class="flex flex-col gap-3">
+<!-- Habit Item 1 -->
+<div class="surface-panel rounded-xl p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors cursor-pointer group">
+<div class="w-10 h-10 relative flex-shrink-0">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-outline-variant/20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-dashoffset="0" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex-grow">
+<div class="font-body-md text-body-md text-on-surface font-medium line-through opacity-50">Hydration Protocol</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant opacity-50">3/3 Liters completed</div>
+</div>
+<div class="text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</div>
+</div>
+<!-- Habit Item 2 (Active) -->
+<div class="glass-panel rounded-xl p-4 flex items-center gap-4 border-l-4 border-l-primary relative overflow-hidden group">
+<div class="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-primary/10 to-transparent -z-10"></div>
+<div class="w-10 h-10 relative flex-shrink-0">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-outline-variant/20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-dashoffset="40" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-label-sm text-primary">60%</span>
+</div>
+<div class="flex-grow">
+<div class="font-body-md text-body-md text-on-surface font-medium">Deep Work Blocks</div>
+<div class="font-label-sm text-label-sm text-primary mt-1">In progress • 2/3 Sessions</div>
+</div>
+<button class="bg-primary/10 text-primary border border-primary/30 px-3 py-1.5 rounded text-label-sm font-label-sm hover:bg-primary/20 transition-colors">Log Session</button>
+</div>
+<!-- Habit Item 3 -->
+<div class="surface-panel rounded-xl p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors cursor-pointer group">
+<div class="w-10 h-10 relative flex-shrink-0">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-outline-variant/20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="2"></path>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center material-symbols-outlined text-[16px] text-outline-variant">play_arrow</span>
+</div>
+<div class="flex-grow">
+<div class="font-body-md text-body-md text-on-surface font-medium">Mobility Routine</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">0/1 Session • Scheduled for 18:00</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Insights Panel (col span 4) -->
+<aside class="lg:col-span-4 flex flex-col gap-gutter">
+<!-- Energy Meter -->
+<div class="surface-panel rounded-xl p-6">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">battery_charging_full</span> System Energy
+                    </h3>
+<div class="mb-2 flex justify-between items-end">
+<span class="font-headline-md text-headline-md text-on-surface">Optimal</span>
+<span class="font-body-sm text-body-sm text-primary">78%</span>
+</div>
+<!-- Custom Slider/Meter -->
+<div class="h-3 bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute top-0 left-0 h-full w-[78%] bg-gradient-to-r from-secondary-container to-primary glow-active rounded-full"></div>
+<!-- Meter tick marks -->
+<div class="absolute top-0 left-0 w-full h-full flex justify-between px-2">
+<div class="w-[1px] h-full bg-surface-container-highest"></div>
+<div class="w-[1px] h-full bg-surface-container-highest"></div>
+<div class="w-[1px] h-full bg-surface-container-highest"></div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-4 leading-relaxed">
+                        Energy levels are stable. Ideal conditions for executing remaining Deep Work block.
+                    </p>
+</div>
+<!-- Adaptive AI Insights -->
+<div class="glass-panel rounded-xl p-6 relative overflow-hidden">
+<!-- Subtle background glow for AI feeling -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl"></div>
+<h3 class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">psychology</span> Nexus Insights
+                    </h3>
+<div class="flex flex-col gap-4 relative z-10">
+<div class="flex items-start gap-3">
+<div class="mt-1 w-2 h-2 rounded-full bg-secondary flex-shrink-0 shadow-[0_0_8px_rgba(173,198,255,0.6)]"></div>
+<p class="font-body-sm text-body-sm text-on-surface">You tend to experience a 15% drop in focus retention after 2PM. Consider scheduling low-cognitive tasks next.</p>
+</div>
+<div class="h-[1px] bg-outline-variant/20 w-full"></div>
+<div class="flex items-start gap-3">
+<div class="mt-1 w-2 h-2 rounded-full bg-primary flex-shrink-0 shadow-[0_0_8px_rgba(78,222,163,0.6)]"></div>
+<p class="font-body-sm text-body-sm text-on-surface">Consistent completion of Morning Routine nodes is correlating strongly with higher daily Momentum scores (+12%).</p>
+</div>
+</div>
+</div>
+<!-- Mini Calendar/Timeline -->
+<div class="surface-panel rounded-xl p-6">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest mb-4">Upcoming Sequence</h3>
+<div class="flex flex-col gap-0 relative">
+<div class="absolute left-[11px] top-2 bottom-2 w-[2px] bg-outline-variant/20 z-0"></div>
+<div class="flex gap-4 py-3 relative z-10">
+<div class="w-6 h-6 rounded-full bg-surface border-2 border-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<div>
+<div class="font-label-sm text-label-sm text-primary mb-1">14:00 - 15:30</div>
+<div class="font-body-sm text-body-sm text-on-surface">Deep Work: Architecture</div>
+</div>
+</div>
+<div class="flex gap-4 py-3 relative z-10">
+<div class="w-6 h-6 rounded-full bg-surface border-2 border-outline-variant/50 flex items-center justify-center flex-shrink-0 mt-0.5"></div>
+<div class="opacity-70">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-1">16:00 - 16:30</div>
+<div class="font-body-sm text-body-sm text-on-surface">System Review</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-surface-container/90 dark:bg-surface-container/90 backdrop-blur-2xl rounded-t-xl border-t border-outline-variant/30 shadow-lg pb-safe">
+<!-- Active Tab -->
+<a class="flex flex-col items-center justify-center text-primary bg-primary/5 rounded-xl p-2 min-w-[64px]" href="DashBoard.html">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</a>
+<!-- Inactive Tabs -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 min-w-[64px] active:bg-surface-container-highest rounded-xl transition-colors" href="goalTree.html">
+<span class="material-symbols-outlined text-[24px]">account_tree</span>
+<span class="font-label-sm text-label-sm mt-1">Tree</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 min-w-[64px] active:bg-surface-container-highest rounded-xl transition-colors" href="habitSystem.html">
+<span class="material-symbols-outlined text-[24px]">settings_accessibility</span>
+<span class="font-label-sm text-label-sm mt-1">Habits</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 min-w-[64px] active:bg-surface-container-highest rounded-xl transition-colors" href="focusMode.html">
+<span class="material-symbols-outlined text-[24px]">timer</span>
+<span class="font-label-sm text-label-sm mt-1">Focus</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 min-w-[64px] active:bg-surface-container-highest rounded-xl transition-colors" href="analytics.html">
+<span class="material-symbols-outlined text-[24px]">monitoring</span>
+<span class="font-label-sm text-label-sm mt-1">Data</span>
+</a>
+</nav>
+</body></html>
